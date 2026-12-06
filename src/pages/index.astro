@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PhotoGrid from '../components/PhotoGrid.astro';
+import { allPhotos, TOTAL_DOGS } from '../data/dogs';
+---
+
+<BaseLayout
+  title="Gallery"
+  description={`${allPhotos.length} photographs of the ${TOTAL_DOGS} dogs — AeAe, Callie, Bambi, and her litter of seven.`}
+>
+  <section class="shell gallery-intro">
+    <h1>The gallery</h1>
+    <p class="lede">
+      {allPhotos.length} photographs of the {TOTAL_DOGS} dogs — AeAe, Callie, Bambi, and her litter
+      of seven. Pick a name to filter, and click any photo to see it full size.
+    </p>
+  </section>
+
+  <div class="shell">
+    <div class="panel">
+      <PhotoGrid />
+    </div>
+  </div>
+</BaseLayout>

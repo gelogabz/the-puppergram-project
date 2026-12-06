@@ -1,0 +1,35 @@
+{
+  "name": "the-puppergram-project",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
+    "@fontsource-variable/caveat": "^5.3.1",
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "sharp": "^0.35.5",
+    "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "@volar/kit": "2.4.32",
+    "@volar/language-core": "2.4.32",
+    "@volar/language-server": "2.4.32",
+    "@volar/language-service": "2.4.32",
+    "@volar/source-map": "2.4.32",
+    "@volar/typescript": "2.4.32"
+  }
+}

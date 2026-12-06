@@ -1,0 +1,33 @@
+---
+import { Image } from 'astro:assets';
+import { NAV } from '../consts';
+import { stripBase, url } from '../lib/url';
+import logo from '../assets/brand/logo.jpg';
+
+const current = stripBase(Astro.url.pathname);
+const isActive = (href: string) => {
+  if (href === '/') return current === '/';
+  return current === href || current.startsWith(href.replace(/\/$/, ''));
+};
+---
+
+<header class="site-header">
+  <div class="shell">
+    <a class="wordmark" href={url('/')} aria-label="The Puppergram — gallery">
+      <Image class="wordmark-logo" src={logo} alt="" width={72} height={72} />
+      <span>The Puppergram<span class="dot">.</span></span>
+    </a>
+
+    <nav class="site-nav" aria-label="Main navigation">
+      {
+        NAV.map((item) => (
+          <a href={url(item.href)} aria-current={isActive(item.href) ? 'page' : undefined}>
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="masthead-rule"></div>
+  </div>
+</header>

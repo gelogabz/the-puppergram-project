@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../lib/url';
+---
+
+<BaseLayout title="Page not found" description="That page has wandered off." noindex>
+  <section class="shell about-intro">
+    <h1>This page ran off</h1>
+    <p class="lede">
+      Whatever was here has wandered off after a squirrel. All the dogs are still in the gallery.
+    </p>
+    <p class="about-cta">
+      <a class="link" href={url('/')}>Back to the gallery</a>
+    </p>
+  </section>
+</BaseLayout>

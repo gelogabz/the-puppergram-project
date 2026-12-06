@@ -1,0 +1,19 @@
+---
+import { NAV, SITE } from '../consts';
+import { url } from '../lib/url';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <p class="footer-wordmark">The Puppergram<span class="dot">.</span></p>
+
+    <nav class="footer-links" aria-label="Footer navigation">
+      {NAV.map((item) => <a href={url(item.href)}>{item.label}</a>)}
+      <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+    </nav>
+
+    <p class="footer-note">© {year} {SITE.author}. All the dogs are real; the photos are ours.</p>
+  </div>
+</footer>

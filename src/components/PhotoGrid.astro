@@ -1,0 +1,168 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { allPhotos, DOG_FILTERS } from '../data/dogs';
+import { IMAGE_QUALITY, IMAGE_WIDTHS, LIGHTBOX_WIDTH } from '../lib/images';
+
+const photos = allPhotos;
+
+// Pre-render the widest variant once and hand its URL to the lightbox, so the
+// full-size source file never has to be published.
+const fullSrc = new Map(
+  await Promise.all(
+    photos.map(async (photo) => {
+      const { src } = await getImage({
+        src: photo.src,
+        width: LIGHTBOX_WIDTH,
+        format: 'webp',
+        quality: IMAGE_QUALITY,
+      });
+      return [photo.slug, src] as const;
+    })
+  )
+);
+---
+
+<div class="filters" role="group" aria-label="Filter photos by dog" data-filters>
+  <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All</button>
+  {
+    DOG_FILTERS.map((filter) => (
+      <button class="filter-btn" type="button" data-filter={filter.key} aria-pressed="false">
+        {filter.label}
+      </button>
+    ))
+  }
+</div>
+
+<p class="sr-only" aria-live="polite" data-count>{photos.length} photos</p>
+
+<div class="gallery" data-gallery>
+  {
+    photos.map((photo) => {
+      const alt = `${photo.who}. ${photo.caption}`;
+      return (
+        <figure class="polaroid" data-dogs={photo.dogs.join(' ')}>
+          <button
+            class="polaroid-photo"
+            type="button"
+            data-full={fullSrc.get(photo.slug)}
+            data-caption={photo.caption}
+            data-alt={alt}
+            aria-label={`Open photo: ${alt}`}
+          >
+            <Image
+              src={photo.src}
+              alt={alt}
+              widths={IMAGE_WIDTHS}
+              sizes="(max-width: 620px) 100vw, (max-width: 1000px) 50vw, 33vw"
+              format="webp"
+              quality={IMAGE_QUALITY}
+              loading="lazy"
+            />
+          </button>
+          <figcaption>{photo.caption}</figcaption>
+        </figure>
+      );
+    })
+  }
+</div>
+
+<dialog class="lightbox" data-lightbox aria-label="Photo viewer">
+  <div class="lightbox-inner">
+    <div class="lightbox-bar">
+      <button class="lightbox-btn" type="button" data-lightbox-close aria-label="Close viewer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+    <button class="lightbox-btn lightbox-nav lightbox-prev" type="button" data-lightbox-prev aria-label="Previous photo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+    <img data-lightbox-image alt="" />
+    <button class="lightbox-btn lightbox-nav lightbox-next" type="button" data-lightbox-next aria-label="Next photo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+    <p class="lightbox-caption" data-lightbox-caption></p>
+  </div>
+</dialog>
+
+<script>
+  const filterBar = document.querySelector<HTMLElement>('[data-filters]');
+  const gallery = document.querySelector<HTMLElement>('[data-gallery]');
+  const count = document.querySelector<HTMLElement>('[data-count]');
+  const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+  const image = document.querySelector<HTMLImageElement>('[data-lightbox-image]');
+  const caption = document.querySelector<HTMLElement>('[data-lightbox-caption]');
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-lightbox-close]');
+  const prevBtn = document.querySelector<HTMLButtonElement>('[data-lightbox-prev]');
+  const nextBtn = document.querySelector<HTMLButtonElement>('[data-lightbox-next]');
+
+  const figures = () => Array.from(gallery?.querySelectorAll<HTMLElement>('.polaroid') ?? []);
+  const visible = () => figures().filter((figure) => !figure.hidden);
+
+  let index = 0;
+
+  const show = (next: number) => {
+    const list = visible();
+    if (list.length === 0) return;
+    index = (next + list.length) % list.length;
+    const button = list[index].querySelector<HTMLButtonElement>('.polaroid-photo');
+    if (!button || !image || !caption) return;
+    image.src = button.dataset.full ?? '';
+    image.alt = button.dataset.alt ?? '';
+    caption.textContent = button.dataset.caption ?? '';
+  };
+
+  const open = (figure: HTMLElement) => {
+    if (!dialog) return;
+    index = visible().indexOf(figure);
+    show(index);
+    dialog.showModal();
+  };
+
+  filterBar?.addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-filter]');
+    if (!button) return;
+
+    const filter = button.dataset.filter ?? 'all';
+    filterBar.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((item) => {
+      item.setAttribute('aria-pressed', String(item === button));
+    });
+
+    let shown = 0;
+    figures().forEach((figure) => {
+      const dogs = (figure.dataset.dogs ?? '').split(' ');
+      const match = filter === 'all' || dogs.includes(filter);
+      figure.hidden = !match;
+      if (match) shown += 1;
+    });
+
+    if (count) count.textContent = `${shown} photo${shown === 1 ? '' : 's'}`;
+  });
+
+  gallery?.addEventListener('click', (event) => {
+    const figure = (event.target as HTMLElement).closest<HTMLElement>('.polaroid');
+    if (figure) open(figure);
+  });
+
+  prevBtn?.addEventListener('click', () => show(index - 1));
+  nextBtn?.addEventListener('click', () => show(index + 1));
+  closeBtn?.addEventListener('click', () => dialog?.close());
+
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+
+  dialog?.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') show(index - 1);
+    if (event.key === 'ArrowRight') show(index + 1);
+  });
+
+  dialog?.addEventListener('close', () => {
+    if (image) image.src = '';
+  });
+</script>

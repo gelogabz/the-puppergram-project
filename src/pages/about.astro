@@ -1,0 +1,123 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Polaroid from '../components/Polaroid.astro';
+import { albums, PUPPIES, family, TOTAL_DOGS } from '../data/dogs';
+
+const ORDINALS = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh'];
+
+const [aeaeCallie, bambi, puppies] = albums;
+const [familyTree, ...restFamily] = family;
+
+/** Look a photo up by filename, failing the build loudly if it is gone. */
+function byFile(photos: (typeof albums)[number]['photos'], file: string) {
+  const photo = photos.find((item) => item.file === file);
+  if (!photo) throw new Error(`Missing photo: ${file}`);
+  return photo;
+}
+
+// One portrait each for the three grown dogs.
+const aeaePhoto = byFile(aeaeCallie.photos, 'AeAe8.jpg');
+const calliePhoto = byFile(aeaeCallie.photos, 'Callie1.jpg');
+const bambiPhoto = byFile(bambi.photos, '6DEC6FD4-D539-45CC-AD04-93B6FFF069B8.jpg');
+
+const litter = PUPPIES.map((puppy) => ({ puppy, photo: byFile(puppies.photos, puppy.file) }));
+---
+
+<BaseLayout
+  title="About"
+  description={`Meet the ${TOTAL_DOGS} dogs behind The Puppergram: AeAe, Callie, Bambi, and her litter of seven puppies.`}
+>
+  <section class="shell about-intro">
+    <h1>The pups</h1>
+    <p class="lede">
+      {TOTAL_DOGS} dogs, three generations, and rather a lot of photographs. Here is who is who.
+    </p>
+  </section>
+
+  <div class="shell">
+    <section class="dog">
+      <div class="dog-head">
+        <h2>{aeaeCallie.name}</h2>
+        <span class="tagline">{aeaeCallie.tagline}</span>
+      </div>
+      <p class="dog-copy">{aeaeCallie.blurb}</p>
+      <div class="shots">
+        <Polaroid src={aeaePhoto.src} alt={`${aeaePhoto.who}. ${aeaePhoto.caption}`} caption={aeaePhoto.caption} />
+        <Polaroid src={calliePhoto.src} alt={`${calliePhoto.who}. ${calliePhoto.caption}`} caption={calliePhoto.caption} />
+      </div>
+    </section>
+
+    <section class="dog">
+      <div class="dog-head">
+        <h2>{bambi.name}</h2>
+        <span class="tagline">{bambi.tagline}</span>
+      </div>
+      <p class="dog-copy">{bambi.blurb}</p>
+      <div class="shots">
+        <Polaroid src={bambiPhoto.src} alt={`Bambi. ${bambiPhoto.caption}`} caption={bambiPhoto.caption} />
+      </div>
+    </section>
+
+    <section class="dog">
+      <div class="dog-head">
+        <h2>{puppies.name}</h2>
+        <span class="tagline">{puppies.tagline}</span>
+      </div>
+      <p class="dog-copy">{puppies.blurb}</p>
+
+      <div class="litter">
+        {
+          litter.map(({ puppy, photo }) => (
+            <article class="puppy">
+              <Polaroid
+                src={photo.src}
+                alt={`${puppy.name}. ${photo.caption}`}
+                caption={photo.caption}
+                sizes="(max-width: 700px) 100vw, 30vw"
+              />
+              <div class="puppy-info">
+                <h3 class="puppy-name">{puppy.name}</h3>
+                <p class="puppy-order">
+                  {ORDINALS[puppy.order - 1]} of seven, {puppy.sex === 'boy' ? 'a boy' : 'a girl'}
+                </p>
+                <p class="puppy-new">
+                  {puppy.newName
+                    ? `Now called ${puppy.newName}`
+                    : 'Rehomed; the new name was never passed on'}
+                </p>
+                <p class="puppy-bio">{puppy.blurb}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="dog">
+      <div class="dog-head">
+        <h2>The whole family</h2>
+        <span class="tagline">Everyone, together</span>
+      </div>
+      <div class="family-piece">
+        <Polaroid
+          src={familyTree.src}
+          alt={familyTree.alt}
+          caption={familyTree.caption}
+          sizes="(max-width: 620px) 100vw, 34rem"
+        />
+      </div>
+      <div class="shots">
+        <Polaroid
+          src={puppies.cover.src}
+          alt={`The whole litter together. ${puppies.cover.caption}`}
+          caption={puppies.cover.caption}
+        />
+        {
+          restFamily.map((item) => (
+            <Polaroid src={item.src} alt={item.alt} caption={item.caption} />
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</BaseLayout>
